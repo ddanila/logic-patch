@@ -1,4 +1,4 @@
-# Rev E manufacturing review
+# Rev F manufacturing review
 
 [Comparison](comparison.md) · [Current measurements](comparison.json) · [Rev D baseline](rev-d.json)
 
@@ -26,3 +26,26 @@ cmp reports/rev-d.json build/reference.json
 ~~~
 
 The baseline intentionally reports the earlier switch pitch and narrow connector rings. Preserve this reference when comparing future changes.
+
+## Rev F ordering
+
+Use the [single fabrication archive](../fabrication/logic-patch-rev-f.zip) for all builds. Run `make fab` to regenerate `build/logic-patch.zip` and `build/jlc-check.txt`. Recheck the archive and refresh the published copies after design changes. The ZIP contains copper, solder mask and silkscreen for both faces, one outline and one combined plated/non-plated drill file. Old plots and solder paste layers are excluded.
+
+1. Upload the ZIP to the [JLCPCB calculator](https://jlcpcb.com/quote). Confirm one design, single PCB delivery, five copies, 100 × 100 mm, two layers, FR-4, 1.6 mm and 1 oz outer copper. Use standard tolerances, green mask, white legend and lead-free HASL. Leave assembly, stencil, panelization, routing between boards and special processes off. Review the actual price, delivery and tax before ordering.
+2. Check both faces in the CAM viewer. Confirm that holes align, mounting holes are unplated, the rear solder bridges are exposed, the order number avoids labels and the outline is one square. KiCad's job metadata includes the 0.05 mm drawing stroke. The cut centerline measures 100 mm on each axis.
+3. Review the [preflight results](jlc-check.txt). The [project profile](../jlc.json) sets conservative project rules. JLCPCB lists [extra fees](https://jlcpcb.com/help/article/in-what-cases-will-there-be-charged-extra) for small holes and densities above 150,000/m², and describes [panelization](https://jlcpcb.com/help/article/different-design-in-your-pcb-files) separately. At 0.01 m² the density threshold is 1,500 holes. Rev F uses 715. Pricing can change.
+
+The checker targets KiCad 10 metric exports from rectangular two-layer designs. It compares all round drill hits and outline segments to the board, checks the job stackup and file set, and checks routed widths and project net class clearances alongside KiCad DRC. Arcs, extra cut lines and drill slots fail this profile. Visual CAM review remains necessary for markings, mask registration and any perforations intended for separation.
+
+## Socket resistor options
+
+Rev F retains 80 individually replaceable vertical DIN 0204 parts. An alternative would need 16 isolated five-resistor SIP-10 networks, reducing Full to 98 placements. Both choices require 160 solder joints. The bussed RN1–RN9 parts cannot substitute for isolated series elements.
+
+Indicative distributor listings checked 26 December 2026 for five boards, socket lines only, before shipping and without normalizing taxes or local discounts:
+
+| Part | Quantity | Listed unit price | Extended |
+|---|---:|---:|---:|
+| [Vishay MBA02040C1001FCT00, Reichelt](https://www.reichelt.de/de/de/shop/produkt/duennschichtwiderstand_axial_0_4_w_1_kohm_1_-233621) | 400 | €0.063 | €25.20 |
+| [Bourns 4610X-102-102LF, Mouser](https://lv.mouser.com/en/ProductDetail/Bourns/4610X-102-102LF?qs=Rl1knRB2A4tCodRie8H8UQ%3D%3D) | 80 | €0.181 | €14.48 |
+
+Both listings indicated stock. Compare local quotes and actual component dimensions before buying. The SIP breaks even at €0.0362 per axial at this pack price. The 25.35 × 2.49 mm SIP body leaves only 0.05 mm nominal space at 2.54 mm row pitch. KiCad's 3.12 mm courtyard overlaps the adjacent row. The existing resistor pairs run between rows, while the isolated SIP connects adjacent pins along each row. Installing one directly would couple unrelated signals. A new layout would need interleaved routes, more clearance and a ten-lead repair for one failed channel. Keep the existing footprint and individually repairable parts.

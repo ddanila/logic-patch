@@ -1,0 +1,6 @@
+{
+  "full":    {"banks": [1,2,3,4], "monitor": true,  "inputs": true,  "quantity": 1},
+  "logic":   {"banks": [1,2,3,4], "monitor": false, "inputs": false, "quantity": 2},
+  "display": {"banks": [1,2,3,4], "monitor": true,  "inputs": false, "quantity": 1},
+  "input":   {"banks": [1,2,3,4], "monitor": false, "inputs": true,  "quantity": 1}
+}

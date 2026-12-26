@@ -1,0 +1,11 @@
+{
+  "size_mm": [100, 100],
+  "layers": 2,
+  "thickness_mm": 1.6,
+  "copper_mm": 0.035,
+  "material": "FR4",
+  "min_track_mm": 0.25,
+  "min_clearance_mm": 0.2,
+  "min_drill_mm": 0.3,
+  "max_holes_m2": 150000
+}

@@ -20,10 +20,20 @@ render:
 	$(CLI) pcb render -w 1500 -h 1500 --zoom .9 -o front.png $(PCB)
 	$(CLI) pcb render -w 1500 -h 1500 --zoom .9 --side bottom -o back.png $(PCB)
 
-fab: check
+.PHONY: variants shopping jlc-check test
+variants shopping &:
+	$(PYTHON) variants.py
+
+test: variants
+	$(PYTHON) -m unittest -v
+
+fab: jlc-check
+
+jlc-check: check
 	mkdir -p build/fab
 	$(CLI) pcb export gerbers -o build/fab/ -l F.Cu,B.Cu,F.Mask,B.Mask,F.Silkscreen,B.Silkscreen,Edge.Cuts $(PCB)
 	$(CLI) pcb export drill -o build/fab/ $(PCB)
+	$(PYTHON) fabrication.py $(PCB) build/fab jlc.json
 
 TOOLS ?= python3
 SCAD ?= openscad
@@ -45,7 +55,7 @@ preview: enclosure
 	$(DISPLAY_RUN) $(SCAD) --imgsize=1200,1200 --camera=50,75,10,35,0,20,535 --projection=o --colorscheme=Tomorrow -D exploded=false -o enclosure/closed.png enclosure/assembly.scad
 
 complete: build
-	$(MAKE) fab compare
+	$(MAKE) fab compare test
 	$(MAKE) overlays preview render
 
 .PHONY: audit compare

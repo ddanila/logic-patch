@@ -1,0 +1,6 @@
+Outline 100.0 × 100.0 mm, 715 drills
+Holes/m² 71500, limit 150000, margin 78500
+Smallest hole (mm) 0.3, limit 0.3, margin 0
+Narrowest trace (mm) 0.25, limit 0.25, margin 0
+Net class clearance (mm) 0.2, limit 0.2, margin 0
+2 copper layers, 35 µm each, 1.6 mm FR4

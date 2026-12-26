@@ -1,4 +1,4 @@
-"""Logic Patch revision E."""
+"""Logic Patch revision F."""
 
 from layout import BATTERY, DIODE, MOUNTS, PH, PITCH, ROW, SIZE, SLIDE, SOCKETS
 from pcbkit import Board, k
@@ -224,7 +224,7 @@ label("LOGIC PATCH", 47, 42.1, 1)
 label("IN", 36, 16)
 label("LED", 63, 16)
 label("BUS", 47, 44)
-label("REV E", 56, 80, 1)
+label("REV F", 56, 80, 1)
 part("C6", "10u", "Capacitor_THT:CP_Radial_D5.0mm_P2.00mm", 47, 9.5, [V, G])
 
 

@@ -2,7 +2,7 @@
 
 A 100 × 100 mm, two-layer patch board for experimenting with 74HC logic. Configure each of four sockets independently. The same bare board can hold gates, adders, registers or a mix of all three.
 
-**Revision E is an unbuilt prototype.** It runs standalone. Electrical compatibility with the [Logic Trainer](https://lectronz.com/products/logic-trainer-digital-electronics-learning-kit) is unverified. Keep the two boards disconnected during bring-up.
+**Revision F is an unbuilt prototype.** It runs standalone. Electrical compatibility with the [Logic Trainer](https://lectronz.com/products/logic-trainer-digital-electronics-learning-kit) is unverified. Keep the two boards disconnected during bring-up.
 
 [KiCad project](logic-patch.kicad_pro) · [Layout](logic-patch.kicad_pcb) · [Schematic](logic-patch.kicad_sch) · [BOM](bom.csv) · [Placement reference](logic-patch.csv) · [3D preview](angle.png) · [Back view](back.png)
 
@@ -10,19 +10,39 @@ A 100 × 100 mm, two-layer patch board for experimenting with 74HC logic. Config
 
 [Printable pin overlays](overlays/logic-patch.pdf) · [Chip diagrams and SVGs](overlays/) · [Printable base and instructions](enclosure/) · [First-article checklist](BRINGUP.md)
 
-![Rev E open-top assembly preview](enclosure/closed.png)
+![Rev F open-top assembly preview](enclosure/closed.png)
 
-Rev E uses a single protected input for either battery or bench power. The standard build fits 162 parts, five fewer than Rev D. Two bus headers are populated and the optional third position accepts a matching 1×12 header. The [Rev D design](https://github.com/ddanila/logic-patch/tree/dc0bddd) remains available for boards with separate BAT and EXT connectors. The base, mounting centers, battery cable exit and chip overlays fit both revisions.
+Rev F uses a single protected input for either battery or bench power. The standard build fits 162 parts, five fewer than Rev D. Two bus headers are populated and the optional third position accepts a matching 1×12 header. The [Rev D design](https://github.com/ddanila/logic-patch/tree/dc0bddd) remains available for boards with separate BAT and EXT connectors. The base, mounting centers, battery cable exit and chip overlays fit both revisions.
 
 [Rev D comparison](reports/comparison.md) · [Manufacturing review](reports/README.md)
 
+## One PCB, four builds
+
+Rev F keeps [Rev E](https://github.com/ddanila/logic-patch/tree/1517c0d) copper, holes and enclosure geometry. Only the revision marking changes on the PCB. Order the same bare board for every build. Choose which parts to fit at the bench.
+
+| Assembly map | BOM | Switches | Monitor LEDs | Placements | Boards |
+|---|---|---:|---:|---:|---:|
+| [Full](assembly/full.svg) | [CSV](assembly/full.csv) | 8 | 8 | 162 | 1 |
+| [Logic](assembly/logic.svg) | [CSV](assembly/logic.csv) | 0 | 0 | 118 | 2 |
+| [Display](assembly/display.svg) | [CSV](assembly/display.csv) | 0 | 8 | 138 | 1 |
+| [Input](assembly/input.svg) | [CSV](assembly/input.csv) | 8 | 0 | 142 | 1 |
+
+[Shopping list](assembly/shopping.csv) · [Loose ICs and accessories](assembly/extras.csv) · [Fabrication ZIP](fabrication/logic-patch-rev-f.zip) · [Ordering and resistor assessment](reports/README.md)
+
+The five-board mix saves 132 placements (678 vs 810). Shopping columns include the quantity of boards shown above. Counts include sockets, exclude removable chips, holes and solder bridges, and leave J20 empty. Each build has both bus headers, clock distribution, its own protected J21 input, SW10 and D11. Keep JP1–JP3 open. Never power a board through the patch bus.
+
+Edit [variants.json](variants.json) and run `make shopping` to refresh everything in one pass. Each entry selects a list of unique socket numbers in `banks`, two booleans for `inputs` and `monitor`, and an integer `quantity` (zero keeps the drawing without buying parts). For example, changing Logic to `"banks": [1, 3]` saves another 52 placements per Logic board. Keep all links open on omitted banks. The root KiCad BOM remains the full design reference.
+
+For an upgrade, disconnect power and patch cables, remove the ICs and compare the old and new maps. Fit the complete added group, including bypass capacitors and pull-downs, and inspect both sides. Configure the new socket links only after choosing the chip. Repeat the [first-article checks](BRINGUP.md) before reconnecting other boards.
+
+
 ## First assembly
 
-Use the render and placement CSV together. The silkscreen prioritizes patch numbers over component references. Coordinates in the CSV are board coordinates in mm, measured from the top left as viewed from the front. They are footprint origins, which can differ from part centroids.
+Follow your variant map and BOM throughout. Skip omitted groups, including their ICs. Use the render and placement CSV together. The silkscreen prioritizes patch numbers over component references. Coordinates in the CSV are board coordinates in mm, measured from the top left as viewed from the front. They are footprint origins, which can differ from part centroids.
 
 ### Resistors for hand assembly
 
-All fitted parts are through-hole. Only the configuration bridges on the rear need solder across surface pads. The board uses 99 individual resistors and nine networks. The networks replace 88 individual pull-downs, saving 79 placements and 79 solder joints.
+All fitted parts are through-hole. Only the configuration bridges on the rear need solder across surface pads. The full board uses 99 individual resistors and nine networks. The networks replace 88 individual pull-downs, saving 79 placements and 79 solder joints.
 
 | Quantity | Value and package | Location |
 |---:|---|---|
@@ -38,8 +58,8 @@ Choose miniature DIN 0204 axial parts with bodies up to 3.6 × 1.6 mm and leads 
 
 ### Assembly order
 
-1. Fit the resistors, networks and capacitors. C1–C5 are 100 nF ceramics on 2.5 mm pitch with a 3.8 × 2.6 mm body envelope. C6 is a polarized 10 µF radial capacitor, 5 mm diameter, 2 mm pitch, positive on the left. Choose voltage ratings above the maximum supply. Use high-efficiency rectangular red LEDs with 3.9 × 1.8 mm bodies and 2.54 mm lead pitch. Cathode is pad 1 toward the right.
-2. Fit five narrow 7.62 mm DIP-20 sockets. **U1–U4 face right and U5 faces up.** U5 is the top center socket. Its [SN74HC541N](https://www.ti.com/lit/ds/symlink/sn74hc541.pdf) is a separate purchase in addition to the socket. Choose the U1–U4 ICs per experiment. For a cheaper first build, leave unused socket blocks entirely empty.
+1. Start with the low-profile parts. Fit the selected networks, miniature upright resistors and ceramics. Fit taller C6 after the sockets. C1–C5 are 100 nF ceramics on 2.5 mm pitch with a 3.8 × 2.6 mm body envelope. C6 is a polarized 10 µF radial capacitor, 5 mm diameter, 2 mm pitch, positive on the left. Choose voltage ratings above the maximum supply. Use high-efficiency rectangular red LEDs with 3.9 × 1.8 mm bodies and 2.54 mm lead pitch. Cathode is pad 1 toward the right.
+2. Fit the selected narrow 7.62 mm DIP-20 sockets. **U1–U4 face right and U5 faces up.** U5 is the top center socket. Its [SN74HC541N](https://www.ti.com/lit/ds/symlink/sn74hc541.pdf) is a separate purchase in addition to the socket. Choose the U1–U4 ICs per experiment. For a cheaper first build, leave unused socket blocks entirely empty.
 3. Fit vertical male 2.54 mm patch headers for female-to-female leads and C&K OS102011MS2Q slide switches. Check actual lead fit and switch orientation before buying a batch. SW10 switches power. Leave J20 marked OPT empty unless you need a third cable or local patch access. J21 takes a vertical JST PH B2B-PH-K connector. The two alternative supply cables, matching PHR-2 plugs, battery holder and mechanical hardware are separate accessories.
 4. Fit F1 with 5.1 mm lead spacing. Mount D9 upright, bending the banded cathode lead into the square K pad on the right, toward SW10. The 3 mm power LED D11 has its cathode on the left. The rear silkscreen identifies component banks, jumper assignments and power polarity.
 5. Configure power with the board disconnected and ICs removed. For each occupied block bridge **V and exactly one size** on the [back](back.png). Leave all other bridges open. Check continuity to the intended IC rail pins and check for a supply short before inserting any ICs.
@@ -119,7 +139,11 @@ make check       # verify electrical and mechanical assignments
 make audit       # measure copper, pads, clearances and layout
 make compare     # compare against Rev D and check regression limits
 make render      # angled, front and back PNGs
-make fab         # run checks, then export review Gerbers and drill under build/fab
+make variants    # assembly maps and BOMs under assembly/
+make shopping    # refresh consolidated shopping and extras with the maps
+make test        # variant and manufacturing regression tests
+make jlc-check   # export and validate the board and manufacturing files
+make fab         # same checks and build/logic-patch.zip
 
 # Additional deliverables use a separate virtual environment.
 python3 -m venv build/env

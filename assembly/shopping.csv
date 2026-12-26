@@ -1,0 +1,20 @@
+Item,Footprint,full,logic,display,input,Total
+100k,Resistor_THT:R_Axial_DIN0204_L3.6mm_D1.6mm_P2.54mm_Vertical,1,2,1,1,5
+100k bussed,Resistor_THT:R_Array_SIP11,8,16,8,8,40
+100k bussed,Resistor_THT:R_Array_SIP9,1,0,1,0,2
+100n,Capacitor_THT:C_Disc_D3.8mm_W2.6mm_P2.50mm,5,8,5,4,22
+10u,Capacitor_THT:CP_Radial_D5.0mm_P2.00mm,1,2,1,1,5
+1N5817,Diode_THT:D_DO-41_SOD81_P3.81mm_Vertical_CathodeUp,1,2,1,1,5
+1k,Resistor_THT:R_Axial_DIN0204_L3.6mm_D1.6mm_P2.54mm_Vertical,89,162,81,89,421
+1x02 male header,Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical,10,4,2,10,26
+1x04 male header,Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical,1,2,1,1,5
+1x08 male header,Connector_PinHeader_2.54mm:PinHeader_1x08_P2.54mm_Vertical,1,0,1,0,2
+1x12 male header,Connector_PinHeader_2.54mm:PinHeader_1x12_P2.54mm_Vertical,2,4,2,2,10
+2k2,Resistor_THT:R_Axial_DIN0204_L3.6mm_D1.6mm_P2.54mm_Vertical,9,2,9,1,21
+2x10 male header,Connector_PinHeader_2.54mm:PinHeader_2x10_P2.54mm_Vertical,8,16,8,8,40
+B2B-PH-K,Patch:PH2_HandSolder,1,2,1,1,5
+DIP-20 socket,Package_DIP:DIP-20_W7.62mm_Socket,5,8,5,4,22
+MF-R010,Patch:MF-R010,1,2,1,1,5
+OS102011MS2Q,Button_Switch_THT:SW_Slide_SPDT_Straight_CK_OS102011MS2Q,9,2,1,9,21
+Power,LED_THT:LED_D3.0mm,1,2,1,1,5
+Red,LED_THT:LED_Rectangular_W3.9mm_H1.8mm,8,0,8,0,16

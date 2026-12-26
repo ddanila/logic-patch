@@ -1,4 +1,4 @@
-// Logic Patch Rev E. All individual parts print as oriented, flat on the bed.
+// Logic Patch Rev E and F. All individual parts print as oriented, flat on the bed.
 include <placement.scad>
 $fn=48;
 floor_h=3;
