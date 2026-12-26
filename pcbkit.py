@@ -35,7 +35,9 @@ class Board:
 
     def net(self, n):
         if n not in self.nets:
-            self.nets[n] = k.NETINFO_ITEM(self.b, "/" + n)
+            self.nets[n] = k.NETINFO_ITEM(
+                self.b, n if n.startswith("unconnected-") else "/" + n
+            )
             self.b.Add(self.nets[n])
         return self.nets[n]
 
@@ -46,6 +48,8 @@ class Board:
         root = Path(
             os.environ.get("KICAD10_FOOTPRINT_DIR", "/usr/share/kicad/footprints")
         )
+        if group == "Patch":
+            root = Path.cwd()
         f = k.FootprintLoad(str(root / (group + ".pretty")), part)
         if not f:
             raise ValueError(lib)
@@ -111,14 +115,14 @@ class Board:
         t.SetLayer(k.B_Cu if back else k.F_Cu)
         self.add(t, f"track/{back}/{t.GetStart()}/{t.GetEnd()}")
 
-    def path(self, a, b, bends, back=False):
+    def path(self, a, b, bends, back=False, width=0.25):
         assert a.GetNetname() == b.GetNetname()
         points = [a.GetPosition(), *[pt(*xy) for xy in bends], b.GetPosition()]
         for start, end in itertools.pairwise(points):
             t = k.PCB_TRACK(self.b)
             t.SetStart(start)
             t.SetEnd(end)
-            t.SetWidth(k.FromMM(0.25))
+            t.SetWidth(k.FromMM(width))
             t.SetNet(a.GetNet())
             t.SetLayer(k.B_Cu if back else k.F_Cu)
             self.add(t, f"track/{back}/{start}/{end}")

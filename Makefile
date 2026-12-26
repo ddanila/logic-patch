@@ -22,5 +22,28 @@ render:
 
 fab: check
 	mkdir -p build/fab
-	$(CLI) pcb export gerbers -o build/fab/ -l F.Cu,B.Cu,F.Mask,B.Mask,F.Silkscreen,B.Silkscreen,Edge.Cuts,F.Paste,B.Paste $(PCB)
+	$(CLI) pcb export gerbers -o build/fab/ -l F.Cu,B.Cu,F.Mask,B.Mask,F.Silkscreen,B.Silkscreen,Edge.Cuts $(PCB)
 	$(CLI) pcb export drill -o build/fab/ $(PCB)
+
+TOOLS ?= python3
+SCAD ?= openscad
+DISPLAY_RUN ?= xvfb-run -a
+.PHONY: overlays enclosure preview complete
+
+overlays:
+	$(TOOLS) overlays.py
+
+enclosure:
+	$(PYTHON) geometry.py
+	$(SCAD) --export-format binstl -o enclosure/model.stl enclosure/model.scad
+	$(SCAD) --export-format binstl -o enclosure/part-tray.stl enclosure/part-tray.scad
+	$(SCAD) --export-format binstl -o enclosure/part-lid.stl enclosure/part-lid.scad
+	$(TOOLS) fit.py
+
+preview: enclosure
+	$(DISPLAY_RUN) $(SCAD) --imgsize=1200,1200 --camera=50,75,10,35,0,20,535 --projection=o --colorscheme=Tomorrow -D exploded=true -o enclosure/preview.png enclosure/assembly.scad
+	$(DISPLAY_RUN) $(SCAD) --imgsize=1200,1200 --camera=50,75,10,35,0,20,535 --projection=o --colorscheme=Tomorrow -D exploded=false -o enclosure/closed.png enclosure/assembly.scad
+
+complete: build
+	$(MAKE) fab
+	$(MAKE) overlays preview render

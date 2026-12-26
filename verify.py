@@ -2,6 +2,8 @@
 
 import pcbnew as k
 
+from layout import BATTERY, MOUNTS, PITCH, ROW, SOCKETS
+
 board = k.LoadBoard("logic-patch.kicad_pcb")
 assert board.GetCopperLayerCount() == 2
 edges = [d for d in board.GetDrawings() if d.GetLayer() == k.Edge_Cuts]
@@ -11,7 +13,7 @@ assert {(tuple(k.ToMM(d.GetStart())), tuple(k.ToMM(d.GetEnd()))) for d in edges}
     zip(corners, corners[1:] + corners[:1])
 )
 parts = {f.GetReference(): f for f in board.GetFootprints()}
-assert len(parts) == len(list(board.GetFootprints())) == 185
+assert len(parts) == len(list(board.GetFootprints())) == 194
 checked = set()
 
 
@@ -19,7 +21,11 @@ def check(ref, value, *nets):
     f = parts[ref]
     assert f.GetValue() == value, ref
     got = {int(p.GetNumber()): p.GetNetname() for p in f.Pads() if p.GetNumber()}
-    assert got == dict(enumerate(("/" + net for net in nets), 1)), (ref, got, nets)
+    assert got == dict(
+        enumerate(
+            (net if net.startswith("unconnected-") else "/" + net for net in nets), 1
+        )
+    ), (ref, got, nets)
     checked.add(ref)
 
 
@@ -79,14 +85,23 @@ for i in (18, 19, 20):
         f"J{i}",
         "Adapter" if i == 20 else "Bus",
         "GND",
-        "ADP_V" if i == 20 else "VCC",
+        {18: "BUS_A", 19: "BUS_B", 20: "ADP_V"}[i],
         *[f"D{n}" for n in range(8)],
         "CLK",
         "RST",
     )
-check("J21", "Battery", "GND", "BAT")
-check("J22", "Select", "BAT", "VCC", "EXT")
-check("J23", "External", "EXT", "GND")
+check("J21", "BAT", "GND", "BAT")
+check("J23", "EXT", "GND", "EXT")
+check("F1", "MF-R010", "BAT", "BAT_F")
+check("F2", "MF-R010", "EXT", "EXT_F")
+check("D9", "1N5817", "BAT_OK", "BAT_F")
+check("D10", "1N5817", "EXT_OK", "EXT_F")
+check("SW9", "OS102011MS2Q", "BAT_OK", "SELECTED", "EXT_OK")
+check("SW10", "OS102011MS2Q", "SELECTED", "VCC", "unconnected-(SW10-Pad3)")
+check("D11", "Power", "GND", "PILOT")
+check("R4", "2k2", "PILOT", "VCC")
+check("JP2", "Open", "VCC", "BUS_A")
+check("JP3", "Open", "VCC", "BUS_B")
 check("J24", "Ground", *["GND"] * 4)
 check("J25", "Clock in", "GND", "CLK_IN")
 check("J26", "Clock out", "CLK", "CLK")
@@ -96,9 +111,9 @@ check("R2", "100k", "CLK_IN", "GND")
 
 # Guard physical orientation as well as net names. The old female two-row
 # footprint put even pins to the left of the odd ones.
-for i in range(1, 27):
+for i in sorted(set(range(1, 27)) - {22}):
     f = parts[f"J{i}"]
-    if i == 21:
+    if i in (21, 23):
         assert (
             f.GetFPIDAsString() == "Connector_JST:JST_PH_B2B-PH-K_1x02_P2.00mm_Vertical"
         )
@@ -112,6 +127,49 @@ for i in range(1, 27):
     else:
         assert pads[1].y < pads[2].y and pads[1].x == pads[2].x
 assert checked == parts.keys()
+# Confirm physical header positions used by the printed overlays.
+
+for i, xy in enumerate(MOUNTS, 1):
+    assert tuple(k.ToMM(parts[f"H{i}"].GetPosition())) == xy
+assert tuple(k.ToMM(parts["J21"].GetPosition())) == BATTERY
+for i, (x, y) in enumerate(SOCKETS, 1):
+    for side in (-1, 1):
+        for p in parts[f"J{2 * i - (side < 0)}"].Pads():
+            row, offset = divmod(int(p.GetNumber()) - 1, 2)
+            assert tuple(k.ToMM(p.GetPosition())) == (
+                round(x - row * PITCH, 3),
+                round(y + side * ROW + (offset - 0.5) * PITCH, 3),
+            )
+
+
+# Exhaustively model both SPDT connections with the rear links open.
+def net(ref, pin):
+    return parts[ref].FindPadByNumber(str(pin)).GetNetname()
+
+
+for selected in (1, 3):
+    for state in (1, 3):
+        edges = [
+            (net("SW9", selected), net("SW9", 2)),
+            (net("SW10", state), net("SW10", 2)),
+        ]
+        for n in (1, 2):
+            edges.extend(
+                [
+                    (net(f"F{n}", 1), net(f"F{n}", 2)),
+                    (net(f"D{8 + n}", 2), net(f"D{8 + n}", 1)),
+                ]
+            )
+        for source in ("/BAT", "/EXT"):
+            live = {source}
+            for _ in edges:
+                live.update(b for a, b in edges if a in live)
+            assert ("/VCC" in live) == (
+                state == 1 and source == ("/BAT" if selected == 1 else "/EXT")
+            )
+            assert not live & {"/BUS_A", "/BUS_B", "/ADP_V", "/GND"}
+            assert live & {"/BAT", "/EXT"} == {source}
+
 for ref, f in parts.items():
     if not ref.startswith("JP"):
         assert all(p.GetDrillSize().x > 0 for p in f.Pads()), ref
@@ -121,3 +179,17 @@ for ref, f in parts.items():
         pins = {int(p.GetNumber()): p.GetPosition() for p in f.Pads()}
         assert pins[1].y < pins[2].y if ref == "RN9" else pins[1].x > pins[2].x, ref
 print(f"Validated {len(checked)} footprints and all numbered pad assignments")
+
+# Compare post discs with all non-mounting pad envelopes, including switch tabs.
+for ref, footprint in parts.items():
+    if ref.startswith("H"):
+        continue
+    for p in footprint.Pads():
+        rect = p.GetBoundingBox()
+        x, y = k.ToMM(rect.GetPosition())
+        w, h = k.ToMM(rect.GetSize())
+        for cx, cy in MOUNTS:
+            dx = max(x - cx, cx - x - w, 0)
+            dy = max(y - cy, cy - y - h, 0)
+            assert dx * dx + dy * dy > 3.4**2, (ref, cx, cy)
+print("All solder pads clear the four 6.6 mm support posts")

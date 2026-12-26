@@ -1,9 +1,10 @@
-"""Logic Patch revision C."""
+"""Logic Patch revision D."""
 
+from layout import BATTERY, DIODE, MOUNTS, PH, PITCH, ROW, SIZE, SLIDE, SOCKETS
 from pcbkit import Board, k
 from schematic import schematic
 
-b = Board("logic-patch", 100, 100)
+b = Board("logic-patch", SIZE, SIZE)
 part, label, wire = b.part, b.label, b.wire
 V, G = "VCC", "GND"
 DIP = "Package_DIP:DIP-20_W7.62mm_Socket"
@@ -44,8 +45,8 @@ def block(i, x, y):
     u = f"U{i}"
     nets = [f"{u}.{p}" for p in range(1, 21)]
     ic = part(u, "Universal", DIP, x, y - 3.81, nets, -90)
-    cap(i, x + 3.3, y + 1.31, -90)
-    label(u, x + 3.3, y - 2.6, 1.15)
+    cap(i, x + 3.65, y + 1.31, -90)
+    label(u, x + 3.65, y - 2.6, 1.3)
     for side in (-1, 1):
         pins = list(range(1, 11) if side < 0 else range(20, 10, -1))
         signals = [f"{u}.P{p}" for p in pins]
@@ -55,15 +56,15 @@ def block(i, x, y):
             "Patch",
             header(2, 10),
             x,
-            y + side * 16.27 - 1.27,
+            y + side * ROW - 1.27,
             [n for n in signals for _ in range(2)],
             -90,
         )
         rn = bank(index, x + 2.54, y + side * 7.0, [nets[p - 1] for p in pins], 180)
         label("G", x + 2.54, y + side * 9.75, 0.85)
         for row, p in enumerate(pins):
-            xx = x - 2.54 * row
-            label(p, xx, y + side * 19.95, 0.85)
+            xx = x - PITCH * row
+            label(p, xx, y + side * 19.95, 0.98)
             r = part(
                 f"R{i}{p:02}",
                 "1k",
@@ -97,15 +98,15 @@ def block(i, x, y):
     label(u, x - 9, y, 1.5, True)
 
 
-for i, (x, y) in enumerate([(25, 21.5), (94.5, 21.5), (25, 63.5), (94.5, 63.5)], 1):
+for i, (x, y) in enumerate(SOCKETS, 1):
     block(i, x, y)
-for i, (x, y) in enumerate([(33, 4), (66.15, 4), (4, 96), (96, 96)], 1):
+for i, (x, y) in enumerate(MOUNTS, 1):
     part(f"H{i}", "M3", "MountingHole:MountingHole_3.2mm_M3", x, y, [])
 # Octal monitor
 ins = [f"SENSE{i}" for i in range(8)]
 outs = [f"DRIVE{i}" for i in range(8)]
 buf = part("U5", "74HC541", DIP, 45, 17, [G, *ins, G, *outs[::-1], G, V])
-cap(5, 50.12, 13)
+cap(5, 50.12, 13.7)
 j = part("J9", "Monitor", header(1, 8), 36, 19.54, ins)
 monitor = bank(9, 40.5, 17, ins, -90)
 label("G", 40.5, 14, 0.85)
@@ -135,7 +136,7 @@ for i in range(8):
     sw = part(
         f"SW{i + 1}",
         "OS102011MS2Q",
-        "Button_Switch_THT:SW_Slide_SPDT_Straight_CK_OS102011MS2Q",
+        SLIDE,
         x,
         89,
         [V, n, G],
@@ -149,27 +150,71 @@ for i in range(8):
     label(i, x - 5.25, 86, 1.15)
 label("1", 92, 87)
 label("0", 92, 95)
-# Power and ground
-bat = part(
-    "J21",
-    "Battery",
-    "Connector_JST:JST_PH_B2B-PH-K_1x02_P2.00mm_Vertical",
-    39.5,
-    3,
-    [G, "BAT"],
+
+
+# Pin 1 of both keyed inputs is negative. Select after the two protection chains.
+def protected_input(ref, name, x, direction, number):
+    plug = part(ref, name, PH, x, BATTERY[1], [G, name])
+    angle = 0 if direction == 1 else 180
+    fused = name + "_F"
+    out = name + "_OK"
+    fuse = part(
+        f"F{number}",
+        "MF-R010",
+        "Patch:MF-R010",
+        50 - direction * 19.04,
+        10.2,
+        [name, fused],
+        angle,
+    )
+    diode = part(
+        f"D{8 + number}",
+        "1N5817",
+        DIODE,
+        50 - direction * 7,
+        10.2,
+        [out, fused],
+        180 - angle,
+    )
+    b.path(
+        plug[2],
+        fuse[1],
+        [(x + 2, 8.1), (50 - direction * 16.94, 8.1)],
+        True,
+        width=0.55,
+    )
+    b.parts[f"D{8 + number}"].Models()[
+        0
+    ].m_Filename = "${KIPRJMOD}/Patch.pretty/DO41.wrl"
+    for mark in b.parts[f"D{8 + number}"].GraphicalItems():
+        if isinstance(mark, k.PCB_TEXT) and mark.GetLayer() == k.F_SilkS:
+            mark.SetTextSize(k.VECTOR2I(820000, 820000))
+            mark.SetTextThickness(120000)
+    wire(fuse[2], diode[2], width=0.55)
+    return diode[1]
+
+
+bat = protected_input("J21", "BAT", BATTERY[0], 1, 1)
+ext = protected_input("J23", "EXT", 58.2, -1, 2)
+select = part("SW9", "OS102011MS2Q", SLIDE, 48, 9.6, ["BAT_OK", "SELECTED", "EXT_OK"])
+power = part(
+    "SW10", "OS102011MS2Q", SLIDE, 48, 4.12, ["SELECTED", V, "unconnected-(SW10-Pad3)"]
 )
-sel = part("J22", "Select", header(1, 3), 47.46, 3, ["BAT", V, "EXT"], 90)
-ext = part("J23", "External", header(1, 2), 58, 3, ["EXT", G], 90)
-wire(bat[2], sel[1], width=0.6)
-wire(ext[1], sel[3], width=0.6)
-label("BAT", 40.5, 7, 0.8)
-label("-", 37, 7)
-label("+", 44, 7)
-for i, n in enumerate("BVE"):
-    label(n, 47.46 + 2.54 * i, 6, 0.9)
-label("EXT", 59.27, 6, 0.9)
-label("+", 55.6, 3)
-label("-", 63, 3)
+b.path(bat, select[1], [(43, 12.35), (48, 12.35)], width=0.55)
+b.path(ext, select[3], [(57, 12.35), (52, 12.35)], width=0.55)
+wire(select[2], power[1], True, width=0.55)
+for x, n in [(40.5, "BAT"), (59.5, "EXT")]:
+    label(n, x, 7.6, 0.85)
+    label("-", x - 2.6, 7.6, 0.8)
+    label("+", x + 2.6, 7.6, 0.8)
+label("ON", 45.4, 1.04, 0.8)
+label("OFF", 54.4, 1.04, 0.8)
+label("BAT", 44, 14, 0.85)
+label("EXT", 56, 14, 0.85)
+indicator = part("D11", "Power", "LED_THT:LED_D3.0mm", 32.7, 47, [G, "PILOT"])
+limit = part("R4", "2k2", R, 35.24, 51, ["PILOT", V], -90)
+wire(indicator[2], limit[1])
+label("PWR", 34, 43.6)
 part("J24", "Ground", header(1, 4), 37, 79, [G] * 4, 90)
 label("GND", 40.81, 82)
 # Passive bus with a normally unpowered adapter port.
@@ -178,8 +223,7 @@ bus = [G, V, *[f"D{i}" for i in range(8)], "CLK", "RST"]
 prev = None
 for col, x in enumerate([44, 50, 56]):
     port = bus.copy()
-    if col == 2:
-        port[1] = "ADP_V"
+    port[1] = ["BUS_A", "BUS_B", "ADP_V"][col]
     j = part(
         f"J{18 + col}", "Adapter" if col == 2 else "Bus", header(1, 12), x, 47, port
     )
@@ -189,11 +233,12 @@ for col, x in enumerate([44, 50, 56]):
                 wire(prev[i], j[i])
         else:
             label(n, 39.6, 47 + (i - 1) * 2.54, 0.8)
+    num = [2, 3, 1][col]
+    link = part(f"JP{num}", "Open", JP, x - 2.95, 49.54, [V, port[1]], 0, True)
+    wire(j[2], link[2], True)
+    b.via(link[1], x - 3.6, 48.2, True)
+    label(f"V{num}", x - 2.95, 52, 0.85, True)
     prev = j
-adapter_link = part("JP1", "Open", JP, 53, 49.54, [V, "ADP_V"], 0, True)
-wire(j[2], adapter_link[2], True)
-b.via(adapter_link[1], 52.35, 48.2, True)
-label("PWR", 53, 52, 0.8, True)
 label("ADP", 56, 44, 0.85)
 label("CLK", 63, 55, 0.9)
 clk = part("J25", "Clock in", header(1, 2), 63, 58, [G, "CLK_IN"])
@@ -209,11 +254,11 @@ wire(tap[1], tap[2])
 wire(j[11], tap[1])
 label("O", 66, 72.4, 0.8)
 label("O", 66, 74.94, 0.8)
-label("LOGIC PATCH", 50, 9.5, 1.45)
+label("LOGIC PATCH", 49.5, 42.5, 0.95)
 label("IN", 36, 16)
 label("LED", 63, 16)
 label("BUS", 50, 44)
-label("REV C", 56, 80, 1)
+label("REV D", 56, 80, 1)
 part("C6", "10u", "Capacitor_THT:CP_Radial_D5.0mm_P2.00mm", 62, 48, [V, G])
 b.plane(G, k.B_Cu)
 b.plane(V, k.F_Cu)
@@ -272,7 +317,11 @@ groups.extend(
             "Power select and clock",
             558.8,
             381,
-            [["J21", "J22", "J23", "J24"], ["JP1", "J25", "R1", "R2", "J26"]],
+            [
+                ["J21", "J23", "F1", "F2", "D9", "D10", "SW9", "SW10"],
+                ["JP1", "JP2", "JP3", "J25", "R1", "R2", "J26"],
+                ["R4", "D11", "J24"],
+            ],
         ),
     ]
 )

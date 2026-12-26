@@ -48,6 +48,11 @@ def schematic(b, groups):
                 for num, net in sorted(nets.items()):
                     key = f"{ref}/{num}"
                     pos = f"{yy + 2.54 * (num - 1):.2f}"
+                    if net.startswith("unconnected-"):
+                        sheet.append(
+                            f'(no_connect (at {xx + 7.62:.2f} {pos}) (uuid "{uid(key)}"))'
+                        )
+                        continue
                     sheet.append(
                         f'(wire (pts (xy {xx + 7.62:.2f} {pos}) (xy {xx + 10.16:.2f} {pos})) (stroke (width 0) (type default)) (uuid "{uid(key)}"))'
                     )

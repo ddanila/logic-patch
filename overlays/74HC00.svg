@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="26.4mm" height="26.46mm" viewBox="0 0 26.4 26.46"><rect width="100%" height="100%" fill="white" stroke="#79909c" stroke-width=".2"/>
+<text transform="translate(24.630 1.800) rotate(0)" text-anchor="middle" fill="#165998" font-family="Helvetica,Arial,sans-serif" font-weight="bold" font-size="1.33">1</text>
+<text transform="translate(24.090 5.550) rotate(90)" text-anchor="middle" fill="#165998" font-family="Helvetica,Arial,sans-serif" font-weight="bold" font-size="1.68">1A</text>
+<text transform="translate(22.090 1.800) rotate(0)" text-anchor="middle" fill="#165998" font-family="Helvetica,Arial,sans-serif" font-weight="bold" font-size="1.33">2</text>
+<text transform="translate(21.550 5.550) rotate(90)" text-anchor="middle" fill="#165998" font-family="Helvetica,Arial,sans-serif" font-weight="bold" font-size="1.68">1B</text>
+<text transform="translate(19.550 1.800) rotate(0)" text-anchor="middle" fill="#006654" font-family="Helvetica,Arial,sans-serif" font-weight="bold" font-size="1.33">3</text>
+<text transform="translate(19.010 5.550) rotate(90)" text-anchor="middle" fill="#006654" font-family="Helvetica,Arial,sans-serif" font-weight="bold" font-size="1.68">1Y</text>
+<text transform="translate(17.010 1.800) rotate(0)" text-anchor="middle" fill="#165998" font-family="Helvetica,Arial,sans-serif" font-weight="bold" font-size="1.33">4</text>
+<text transform="translate(16.470 5.550) rotate(90)" text-anchor="middle" fill="#165998" font-family="Helvetica,Arial,sans-serif" font-weight="bold" font-size="1.68">2A</text>
+<text transform="translate(14.470 1.800) rotate(0)" text-anchor="middle" fill="#165998" font-family="Helvetica,Arial,sans-serif" font-weight="bold" font-size="1.33">5</text>
+<text transform="translate(13.930 5.550) rotate(90)" text-anchor="middle" fill="#165998" font-family="Helvetica,Arial,sans-serif" font-weight="bold" font-size="1.68">2B</text>
+<text transform="translate(11.930 1.800) rotate(0)" text-anchor="middle" fill="#006654" font-family="Helvetica,Arial,sans-serif" font-weight="bold" font-size="1.33">6</text>
+<text transform="translate(11.390 5.550) rotate(90)" text-anchor="middle" fill="#006654" font-family="Helvetica,Arial,sans-serif" font-weight="bold" font-size="1.68">2Y</text>
+<text transform="translate(9.390 1.800) rotate(0)" text-anchor="middle" fill="#ac3b18" font-family="Helvetica,Arial,sans-serif" font-weight="bold" font-size="1.33">7</text>
+<text transform="translate(8.850 5.550) rotate(90)" text-anchor="middle" fill="#ac3b18" font-family="Helvetica,Arial,sans-serif" font-weight="bold" font-size="1.68">GND</text>
+<text transform="translate(6.310 5.550) rotate(90)" text-anchor="middle" fill="#88949d" font-family="Helvetica,Arial,sans-serif" font-weight="bold" font-size="1.68">-</text>
+<text transform="translate(3.770 5.550) rotate(90)" text-anchor="middle" fill="#88949d" font-family="Helvetica,Arial,sans-serif" font-weight="bold" font-size="1.68">-</text>
+<text transform="translate(1.230 5.550) rotate(90)" text-anchor="middle" fill="#88949d" font-family="Helvetica,Arial,sans-serif" font-weight="bold" font-size="1.68">-</text>
+<text transform="translate(1.230 20.910) rotate(90)" text-anchor="middle" fill="#88949d" font-family="Helvetica,Arial,sans-serif" font-weight="bold" font-size="1.68">-</text>
+<text transform="translate(3.770 20.910) rotate(90)" text-anchor="middle" fill="#88949d" font-family="Helvetica,Arial,sans-serif" font-weight="bold" font-size="1.68">-</text>
+<text transform="translate(6.310 20.910) rotate(90)" text-anchor="middle" fill="#88949d" font-family="Helvetica,Arial,sans-serif" font-weight="bold" font-size="1.68">-</text>
+<text transform="translate(9.390 25.810) rotate(0)" text-anchor="middle" fill="#006654" font-family="Helvetica,Arial,sans-serif" font-weight="bold" font-size="1.33">8</text>
+<text transform="translate(8.850 20.910) rotate(90)" text-anchor="middle" fill="#006654" font-family="Helvetica,Arial,sans-serif" font-weight="bold" font-size="1.68">3Y</text>
+<text transform="translate(11.930 25.810) rotate(0)" text-anchor="middle" fill="#165998" font-family="Helvetica,Arial,sans-serif" font-weight="bold" font-size="1.33">9</text>
+<text transform="translate(11.390 20.910) rotate(90)" text-anchor="middle" fill="#165998" font-family="Helvetica,Arial,sans-serif" font-weight="bold" font-size="1.68">3A</text>
+<text transform="translate(14.470 25.810) rotate(0)" text-anchor="middle" fill="#165998" font-family="Helvetica,Arial,sans-serif" font-weight="bold" font-size="1.33">10</text>
+<text transform="translate(13.930 20.910) rotate(90)" text-anchor="middle" fill="#165998" font-family="Helvetica,Arial,sans-serif" font-weight="bold" font-size="1.68">3B</text>
+<text transform="translate(17.010 25.810) rotate(0)" text-anchor="middle" fill="#006654" font-family="Helvetica,Arial,sans-serif" font-weight="bold" font-size="1.33">11</text>
+<text transform="translate(16.470 20.910) rotate(90)" text-anchor="middle" fill="#006654" font-family="Helvetica,Arial,sans-serif" font-weight="bold" font-size="1.68">4Y</text>
+<text transform="translate(19.550 25.810) rotate(0)" text-anchor="middle" fill="#165998" font-family="Helvetica,Arial,sans-serif" font-weight="bold" font-size="1.33">12</text>
+<text transform="translate(19.010 20.910) rotate(90)" text-anchor="middle" fill="#165998" font-family="Helvetica,Arial,sans-serif" font-weight="bold" font-size="1.68">4A</text>
+<text transform="translate(22.090 25.810) rotate(0)" text-anchor="middle" fill="#165998" font-family="Helvetica,Arial,sans-serif" font-weight="bold" font-size="1.33">13</text>
+<text transform="translate(21.550 20.910) rotate(90)" text-anchor="middle" fill="#165998" font-family="Helvetica,Arial,sans-serif" font-weight="bold" font-size="1.68">4B</text>
+<text transform="translate(24.630 25.810) rotate(0)" text-anchor="middle" fill="#ac3b18" font-family="Helvetica,Arial,sans-serif" font-weight="bold" font-size="1.33">14</text>
+<text transform="translate(24.090 20.910) rotate(90)" text-anchor="middle" fill="#ac3b18" font-family="Helvetica,Arial,sans-serif" font-weight="bold" font-size="1.68">VCC</text>
+<text transform="translate(13.200 11.900) rotate(0)" text-anchor="middle" fill="#17324a" font-family="Helvetica,Arial,sans-serif" font-weight="bold" font-size="2.95">74HC00</text>
+<rect x="10.2" y="12.6" width="6" height="3.2" stroke="#165998" stroke-width=".15" fill="none"/>
+<text transform="translate(13.200 14.950) rotate(0)" text-anchor="middle" fill="#165998" font-family="Helvetica,Arial,sans-serif" font-weight="bold" font-size="1.9">&amp;</text>
+<circle cx="16.65" cy="14.2" r=".45" stroke="#165998" stroke-width=".15" fill="none"/>
+<text transform="translate(13.200 17.700) rotate(0)" text-anchor="middle" fill="#17324a" font-family="Helvetica,Arial,sans-serif" font-weight="bold" font-size="1.33">V   +   14     |     PIN 1  ^</text>
+</svg>
