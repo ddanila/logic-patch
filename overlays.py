@@ -56,7 +56,7 @@ def box(x, y, w, h, fill=None):
 
 
 text(14, 18, "Logic Patch", 7)
-text(158, 17, "REV D    /    74HC", 3, blue)
+text(158, 17, "REV E    /    74HC", 3, blue)
 text(
     14,
     27,

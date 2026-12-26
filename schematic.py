@@ -40,7 +40,7 @@ def schematic(b, groups):
      (property "Value" "{name}" (at 0 2.54 0) {font})
      (symbol "{name}_1_1" (rectangle (start -5.08 1.27) (end 5.08 {1.27 - h:.2f}) (stroke (width 0.254) (type default)) (fill (type background))) {pins}))'''
                 sheet.append(f'''(symbol (lib_id "Patch:{name}") (at {xx:.2f} {yy:.2f} 0) (unit 1)
-      (exclude_from_sim no) (in_bom {"no" if f.IsExcludedFromBOM() else "yes"}) (on_board yes) (dnp no) (uuid "{uid(ref)}")
+      (exclude_from_sim no) (in_bom {"no" if f.IsExcludedFromBOM() else "yes"}) (on_board yes) (dnp {"yes" if f.IsDNP() else "no"}) (uuid "{uid(ref)}")
       (property "Reference" "{ref}" (at {xx:.2f} {yy - 5.08:.2f} 0) {font})
       (property "Value" "{f.GetValue()}" (at {xx:.2f} {yy - 2.54:.2f} 0) {font})
       (property "Footprint" "{f.GetFPIDAsString()}" (at {xx:.2f} {yy:.2f} 0) (effects (font (size 1 1)) hide))

@@ -2,7 +2,7 @@
 
 A 100 × 100 mm, two-layer patch board for experimenting with 74HC logic. Configure each of four sockets independently. The same bare board can hold gates, adders, registers or a mix of all three.
 
-**Revision D is an unbuilt prototype.** It runs standalone. Electrical compatibility with the [Logic Trainer](https://lectronz.com/products/logic-trainer-digital-electronics-learning-kit) is unverified. Keep the two boards disconnected during bring-up.
+**Revision E is an unbuilt prototype.** It runs standalone. Electrical compatibility with the [Logic Trainer](https://lectronz.com/products/logic-trainer-digital-electronics-learning-kit) is unverified. Keep the two boards disconnected during bring-up.
 
 [KiCad project](logic-patch.kicad_pro) · [Layout](logic-patch.kicad_pcb) · [Schematic](logic-patch.kicad_sch) · [BOM](bom.csv) · [Placement reference](logic-patch.csv) · [3D preview](angle.png) · [Back view](back.png)
 
@@ -10,9 +10,11 @@ A 100 × 100 mm, two-layer patch board for experimenting with 74HC logic. Config
 
 [Printable pin overlays](overlays/logic-patch.pdf) · [Chip diagrams and SVGs](overlays/) · [Printable base and instructions](enclosure/) · [First-article checklist](BRINGUP.md)
 
-![Rev D open-top assembly preview](enclosure/closed.png)
+![Rev E open-top assembly preview](enclosure/closed.png)
 
-Rev D keeps individually replaceable vertical resistors and common-ground packs on the front. Both supplies now have separate protection, a physical source selector and an on/off switch. The three expansion supply pins default to disconnected. **Rev C builders should keep the [original assembly notes](https://github.com/ddanila/logic-patch/tree/0e6f799)**. The EXT connector, upper mounting holes and power controls changed.
+Rev E uses a single protected input for either battery or bench power. The standard build fits 162 parts, five fewer than Rev D. Two bus headers are populated and the optional third position accepts a matching 1×12 header. The [Rev D design](https://github.com/ddanila/logic-patch/tree/dc0bddd) remains available for boards with separate BAT and EXT connectors. The base, mounting centers, battery cable exit and chip overlays fit both revisions.
+
+[Rev D comparison](reports/comparison.md) · [Manufacturing review](reports/README.md)
 
 ## First assembly
 
@@ -38,8 +40,8 @@ Choose miniature DIN 0204 axial parts with bodies up to 3.6 × 1.6 mm and leads 
 
 1. Fit the resistors, networks and capacitors. C1–C5 are 100 nF ceramics on 2.5 mm pitch with a 3.8 × 2.6 mm body envelope. C6 is a polarized 10 µF radial capacitor, 5 mm diameter, 2 mm pitch, positive on the left. Choose voltage ratings above the maximum supply. Use high-efficiency rectangular red LEDs with 3.9 × 1.8 mm bodies and 2.54 mm lead pitch. Cathode is pad 1 toward the right.
 2. Fit five narrow 7.62 mm DIP-20 sockets. **U1–U4 face right and U5 faces up.** U5 is the top center socket. Its [SN74HC541N](https://www.ti.com/lit/ds/symlink/sn74hc541.pdf) is a separate purchase in addition to the socket. Choose the U1–U4 ICs per experiment. For a cheaper first build, leave unused socket blocks entirely empty.
-3. Fit vertical male 2.54 mm patch headers for female-to-female leads and C&K OS102011MS2Q slide switches. Check actual lead fit and switch orientation before buying a batch. SW9 selects the source and SW10 switches power. Both power inputs use JST PH B2B-PH-K vertical connectors. Supply cables, PHR-2 plugs, the holder and mechanical hardware are separate accessories.
-4. Fit F1 and F2 with 5.1 mm lead spacing. Mount both 1N5817 diodes upright, bending the banded cathode lead back into the square K pad toward SW9. The 3 mm power LED D11 has its cathode on the left.
+3. Fit vertical male 2.54 mm patch headers for female-to-female leads and C&K OS102011MS2Q slide switches. Check actual lead fit and switch orientation before buying a batch. SW10 switches power. Leave J20 marked OPT empty unless you need a third cable or local patch access. J21 takes a vertical JST PH B2B-PH-K connector. The two alternative supply cables, matching PHR-2 plugs, battery holder and mechanical hardware are separate accessories.
+4. Fit F1 with 5.1 mm lead spacing. Mount D9 upright, bending the banded cathode lead into the square K pad on the right, toward SW10. The 3 mm power LED D11 has its cathode on the left. The rear silkscreen identifies component banks, jumper assignments and power polarity.
 5. Configure power with the board disconnected and ICs removed. For each occupied block bridge **V and exactly one size** on the [back](back.png). Leave all other bridges open. Check continuity to the intended IC rail pins and check for a supply short before inserting any ICs.
 
 ### Socket numbering
@@ -63,26 +65,21 @@ Use black for socket patches, green for switch signals, yellow for monitor input
 
 ## Power and first test
 
-With the eight switches nearest you, BAT is at the top left of the controls and EXT is at the top right. Both are keyed 2 mm JST PH connectors with **pin 1 negative on the left and pin 2 positive on the right**. Check cable polarity with a meter. The old J22 shunt is gone. J24 below the bus has four common ground pins.
+With the eight switches nearest you, the single power inlet J21 is at the top, beside the upper-left mounting hole. Use a wired 3 × AAA holder or a regulated, current-limited 3.3–5 V DC supply with a matching plug. **J21 pin 1 is negative on the left and pin 2 is positive on the right.** Check the cable with a meter before insertion. J24 below the bus has four common ground pins.
 
-| Control | Left | Right |
-|---|---|---|
-| Upper SW10 | On | Off |
-| Lower SW9 | BAT, wired 3 × AAA holder | EXT, regulated bench supply |
+Slide SW10 left for ON and right for OFF. Switch off before exchanging cables. Unplug the source and all patch leads before assembly or rewiring. The switch opens the positive feed. A signal or deliberately linked bus can still backfeed a powered-down board.
 
-Switch off before selecting a source. Disconnect both sources and all patch leads before assembly or rewiring. The switch opens the positive feed. A signal or deliberately linked bus can still backfeed a powered-down board.
-
-Each input feeds a [Bourns MF-R010](https://www.bourns.com/docs/product-datasheets/mfr.pdf) resettable fuse and a [Vishay 1N5817](https://www.vishay.com/docs/88525/1n5817.pdf) series diode before SW9. Use 3.3–5 V DC input only. VCC is unregulated and follows input minus fuse, diode, switch and wiring drops. Measure it across C6 with the intended load.
+J21 feeds F1, a [Bourns MF-R010](https://www.bourns.com/docs/product-datasheets/mfr.pdf) resettable fuse, then D9, a [Vishay 1N5817](https://www.vishay.com/docs/88525/1n5817.pdf) series diode, then SW10. VCC is unregulated and follows input minus fuse, diode, switch and wiring drops. Measure it across C6 with the intended load.
 
 For planning at 23 °C, the fuse has 100 mA hold and 200 mA trip ratings. At a 20 mA example load its 2.5–4.5 Ω initial resistance costs 50–90 mV and dissipates about 1–1.8 mW. Allowing 0.45 V for the diode gives roughly 2.76 V from 3.3 V, 3.96 V from 4.5 V or 4.46 V from 5 V before switch and cable losses at the high end of initial fuse resistance. This is a conservative illustration using the diode's 1 A test value. The actual low-current drop depends on load and temperature. Fuse resistance may rise after tripping. The fuse can take seconds to trip and can get hot. Avoid intentional shorts, overvoltage and reverse connection. Keep batteries and controls under adult supervision.
 
-Start with EXT, 3.3 V and a current-limited supply. Follow the [bring-up checklist](BRINGUP.md) before installing the experiment ICs. D11 indicates switched supply. The two patch pins for each source are common and share a 1 kΩ resistor. Switches are not debounced.
+Start with a current-limited bench supply set to 3.3 V. Follow the [bring-up checklist](BRINGUP.md) before installing the experiment ICs. D11 indicates switched supply. The two patch pins for each source are common and share a 1 kΩ resistor. Switches are not debounced.
 
 ## Clock and optional interface buffer
 
-The center headers run top to bottom. Each row connects horizontally except for the adapter supply link.
+The center headers run top to bottom. J18 and J19 are interchangeable. Pin 2 is separate on each header. All other rows are common across the three positions.
 
-| Pin | J18 and J19 BUS | J20 ADP |
+| Pin | J18 and J19 BUS | J20 OPT |
 |---|---|---|
 | 1 | GND | GND |
 | 2 | Separate outputs via JP2 (J18) and JP3 (J19) | ADP_V via JP1 |
@@ -94,7 +91,7 @@ All three pin-2 paths are open by default. The rear marks V1, V2 and V3 correspo
 
 J25 is the upper pair marked CLK, with GND above the input. The input has a 100 kΩ pull-down and feeds CLK through 1 kΩ. J26 is the lower pair marked O. Both pins are passive copies of CLK, shared with the three headers. Use one driver only. For a static test patch switch 0 to I and either O to monitor input 0. For counting use a clean, debounced source. Check rise time and logic levels under load. There is no onboard oscillator or clock buffer.
 
-Use J20 with a 1×12 female cable to a separate buffer or level translator. Route trainer signals through that adapter, then patch D0–D7 from J18 or J19 to the required socket pins. A clock driven via J20 must leave J25 input unused. The board supplies no signal translation itself. The adapter needs its own direction and voltage configuration. Leave the rear V1 jumper JP1 open unless the adapter specifically needs board VCC as a supply or reference. Never use it to parallel supplies.
+Connect a buffer or level translator to either fitted header using a 1×12 female cable. Patch D0–D7 from the other header to the socket pins. If both headers carry cables, fit J20 to keep local access. Its optional header is excluded from the standard BOM and marked DNP in the placement CSV. When driving CLK via a bus port leave J25 input unused. The board supplies no translation. The adapter needs its own direction and voltage configuration. Leave its power link open unless the adapter specifically needs board VCC.
 
 Before connecting the [trainer](https://logicgat.es/product/logic-learner), identify a verified ground point, check connector pitch and measure levels and loading in both directions across the battery range. Confirm a usable clock output separately. Keep the two positive rails separate. Only connect J24 to a confirmed common reference for a non-isolated interface. Check power sequencing and the need for translation first. The trainer's stepped gate behavior does not carry over to ordinary combinational HC chips.
 
@@ -118,7 +115,9 @@ Tested on Linux with KiCad 10.0.9, its stock footprint and 3D libraries, GNU Mak
 ~~~sh
 make check       # inspect the checked-in design
 make build       # regenerate PCB, schematic, symbols, placement and BOM
-make check       # audit the result
+make check       # verify electrical and mechanical assignments
+make audit       # measure copper, pads, clearances and layout
+make compare     # compare against Rev D and check regression limits
 make render      # angled, front and back PNGs
 make fab         # run checks, then export review Gerbers and drill under build/fab
 

@@ -159,7 +159,16 @@ class Board:
         with open(self.name + ".csv", "w") as stream:
             out = csv.writer(stream, lineterminator="\n")
             out.writerow(
-                ["Reference", "Value", "Footprint", "Side", "X_mm", "Y_mm", "Degrees"]
+                [
+                    "Reference",
+                    "Value",
+                    "Footprint",
+                    "Side",
+                    "X_mm",
+                    "Y_mm",
+                    "Degrees",
+                    "DNP",
+                ]
             )
             for ref, f in sorted(self.parts.items()):
                 out.writerow(
@@ -170,6 +179,7 @@ class Board:
                         f.GetLayerName(),
                         *k.ToMM(f.GetPosition()),
                         f.GetOrientationDegrees(),
+                        "yes" if f.IsDNP() else "",
                     ]
                 )
 

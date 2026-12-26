@@ -13,7 +13,7 @@ assert {(tuple(k.ToMM(d.GetStart())), tuple(k.ToMM(d.GetEnd()))) for d in edges}
     zip(corners, corners[1:] + corners[:1])
 )
 parts = {f.GetReference(): f for f in board.GetFootprints()}
-assert len(parts) == len(list(board.GetFootprints())) == 194
+assert len(parts) == len(list(board.GetFootprints())) == 190
 checked = set()
 
 
@@ -83,21 +83,19 @@ for i in range(8):
 for i in (18, 19, 20):
     check(
         f"J{i}",
-        "Adapter" if i == 20 else "Bus",
+        "Optional" if i == 20 else "Bus",
         "GND",
         {18: "BUS_A", 19: "BUS_B", 20: "ADP_V"}[i],
         *[f"D{n}" for n in range(8)],
         "CLK",
         "RST",
     )
-check("J21", "BAT", "GND", "BAT")
-check("J23", "EXT", "GND", "EXT")
-check("F1", "MF-R010", "BAT", "BAT_F")
-check("F2", "MF-R010", "EXT", "EXT_F")
-check("D9", "1N5817", "BAT_OK", "BAT_F")
-check("D10", "1N5817", "EXT_OK", "EXT_F")
-check("SW9", "OS102011MS2Q", "BAT_OK", "SELECTED", "EXT_OK")
-check("SW10", "OS102011MS2Q", "SELECTED", "VCC", "unconnected-(SW10-Pad3)")
+check("J21", "B2B-PH-K", "GND", "VIN")
+check("F1", "MF-R010", "VIN", "FUSED")
+check("D9", "1N5817", "PROTECTED", "FUSED")
+check("SW10", "OS102011MS2Q", "PROTECTED", "VCC", "unconnected-(SW10-Pad3)")
+assert {ref for ref, f in parts.items() if f.IsDNP()} == {"J20"}
+assert sum(not f.IsExcludedFromBOM() and not f.IsDNP() for f in parts.values()) == 162
 check("D11", "Power", "GND", "PILOT")
 check("R4", "2k2", "PILOT", "VCC")
 check("JP2", "Open", "VCC", "BUS_A")
@@ -111,12 +109,10 @@ check("R2", "100k", "CLK_IN", "GND")
 
 # Guard physical orientation as well as net names. The old female two-row
 # footprint put even pins to the left of the odd ones.
-for i in sorted(set(range(1, 27)) - {22}):
+for i in sorted(set(range(1, 27)) - {22, 23}):
     f = parts[f"J{i}"]
-    if i in (21, 23):
-        assert (
-            f.GetFPIDAsString() == "Connector_JST:JST_PH_B2B-PH-K_1x02_P2.00mm_Vertical"
-        )
+    if i == 21:
+        assert f.GetFPIDAsString() == "Patch:PH2_HandSolder"
     else:
         assert f.GetFPIDAsString().startswith("Connector_PinHeader_2.54mm:PinHeader_")
     pads = {int(p.GetNumber()): p.GetPosition() for p in f.Pads()}
@@ -142,33 +138,23 @@ for i, (x, y) in enumerate(SOCKETS, 1):
             )
 
 
-# Exhaustively model both SPDT connections with the rear links open.
+# Simulate one selected cable and the open bridge configuration.
 def net(ref, pin):
     return parts[ref].FindPadByNumber(str(pin)).GetNetname()
 
 
-for selected in (1, 3):
-    for state in (1, 3):
-        edges = [
-            (net("SW9", selected), net("SW9", 2)),
-            (net("SW10", state), net("SW10", 2)),
-        ]
-        for n in (1, 2):
-            edges.extend(
-                [
-                    (net(f"F{n}", 1), net(f"F{n}", 2)),
-                    (net(f"D{8 + n}", 2), net(f"D{8 + n}", 1)),
-                ]
-            )
-        for source in ("/BAT", "/EXT"):
-            live = {source}
-            for _ in edges:
-                live.update(b for a, b in edges if a in live)
-            assert ("/VCC" in live) == (
-                state == 1 and source == ("/BAT" if selected == 1 else "/EXT")
-            )
-            assert not live & {"/BUS_A", "/BUS_B", "/ADP_V", "/GND"}
-            assert live & {"/BAT", "/EXT"} == {source}
+for state in (1, 3):
+    edges = [
+        (net("F1", 1), net("F1", 2)),
+        (net("D9", 2), net("D9", 1)),
+        (net("SW10", state), net("SW10", 2)),
+    ]
+    live = {net("J21", 2)}
+    for start, end in edges:
+        if start in live:
+            live.add(end)
+    assert ("/VCC" in live) == (state == 1)
+    assert not live & {"/BUS_A", "/BUS_B", "/ADP_V", "/GND"}
 
 for ref, f in parts.items():
     if not ref.startswith("JP"):

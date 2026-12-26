@@ -10,11 +10,11 @@ parts = []
 with open("logic-patch.csv") as f:
     for row in csv.DictReader(f):
         ref = row["Reference"]
-        if ref.startswith(("H", "JP")):
+        if ref.startswith(("H", "JP")) or row["DNP"] == "yes":
             continue
         x, y, a = [float(row[k]) for k in ("X_mm", "Y_mm", "Degrees")]
         if ref.startswith("J"):
-            kind = "header" if ref not in ("J21", "J23") else "power"
+            kind = "header" if ref != "J21" else "power"
         else:
             kind = ref.rstrip("0123456789")
         parts.append([ref, kind, x, SIZE - y, a])

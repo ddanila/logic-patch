@@ -7,5 +7,5 @@ PITCH = 2.54
 ROW = 16.27
 BATTERY = (39.8, 3.3)
 SLIDE = "Button_Switch_THT:SW_Slide_SPDT_Straight_CK_OS102011MS2Q"
-PH = "Connector_JST:JST_PH_B2B-PH-K_1x02_P2.00mm_Vertical"
+PH = "Patch:PH2_HandSolder"
 DIODE = "Diode_THT:D_DO-41_SOD81_P3.81mm_Vertical_CathodeUp"

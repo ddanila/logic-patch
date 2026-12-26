@@ -7,7 +7,7 @@ SCH = $(NAME).kicad_sch
 
 build:
 	$(PYTHON) design.py
-	$(CLI) sch export bom --group-by Value,Footprint -o bom.csv $(SCH)
+	$(CLI) sch export bom --exclude-dnp --group-by Value,Footprint -o bom.csv $(SCH)
 
 check:
 	mkdir -p build
@@ -45,5 +45,12 @@ preview: enclosure
 	$(DISPLAY_RUN) $(SCAD) --imgsize=1200,1200 --camera=50,75,10,35,0,20,535 --projection=o --colorscheme=Tomorrow -D exploded=false -o enclosure/closed.png enclosure/assembly.scad
 
 complete: build
-	$(MAKE) fab
+	$(MAKE) fab compare
 	$(MAKE) overlays preview render
+
+.PHONY: audit compare
+audit:
+	$(PYTHON) audit.py $(PCB) build/audit
+
+compare:
+	$(PYTHON) audit.py $(PCB) reports/comparison --baseline reports/rev-d.json
