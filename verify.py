@@ -11,7 +11,7 @@ assert {(tuple(k.ToMM(d.GetStart())), tuple(k.ToMM(d.GetEnd()))) for d in edges}
     zip(corners, corners[1:] + corners[:1])
 )
 parts = {f.GetReference(): f for f in board.GetFootprints()}
-assert len(parts) == len(list(board.GetFootprints())) == 255
+assert len(parts) == len(list(board.GetFootprints())) == 264
 checked = set()
 
 
@@ -75,8 +75,37 @@ for i in range(8):
 for i in (18, 19, 20):
     check(
         f"J{i}",
-        "Bus",
-        *["GND", "VCC", "D0", "D1", "D2", "D3", "D4", "D5", "D6", "D7", "CLK", "RST"],
+        "Adapter" if i == 20 else "Bus",
+        "GND",
+        "ADP_V" if i == 20 else "VCC",
+        *[f"D{n}" for n in range(8)],
+        "CLK",
+        "RST",
     )
+check("J21", "Battery", "GND", "BAT")
+check("J22", "Select", "BAT", "VCC", "EXT")
+check("J23", "External", "EXT", "GND")
+check("J24", "Ground", *["GND"] * 4)
+check("J25", "Clock in", "GND", "CLK_IN")
+check("J26", "Clock out", "CLK", "CLK")
+check("JP1", "Open", "VCC", "ADP_V")
+check("R1", "1k", "CLK_IN", "CLK")
+check("R2", "100k", "CLK_IN", "GND")
+
+# Guard physical orientation as well as net names. The old female two-row
+# footprint put even pins to the left of the odd ones.
+for i in range(1, 27):
+    f = parts[f"J{i}"]
+    if i == 21:
+        assert (
+            f.GetFPIDAsString() == "Connector_JST:JST_PH_B2B-PH-K_1x02_P2.00mm_Vertical"
+        )
+    else:
+        assert f.GetFPIDAsString().startswith("Connector_PinHeader_2.54mm:PinHeader_")
+    pads = {int(p.GetNumber()): p.GetPosition() for p in f.Pads()}
+    if i <= 8 or 21 <= i <= 24:
+        assert pads[1].x < pads[2].x and pads[1].y == pads[2].y
+    else:
+        assert pads[1].y < pads[2].y and pads[1].x == pads[2].x
 assert checked == parts.keys()
 print(f"Validated {len(checked)} footprints and all numbered pad assignments")
