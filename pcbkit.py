@@ -138,7 +138,9 @@ class Board:
         z.SetLayer(layer)
         z.SetNet(self.net(net))
         z.SetLocalClearance(k.FromMM(0.25))
-        z.SetPadConnection(k.ZONE_CONNECTION_FULL)
+        z.SetPadConnection(k.ZONE_CONNECTION_THT_THERMAL)
+        z.SetThermalReliefGap(k.FromMM(0.25))
+        z.SetThermalReliefSpokeWidth(k.FromMM(0.3))
         o = z.Outline()
         o.NewOutline()
         for x, y in self.corners:

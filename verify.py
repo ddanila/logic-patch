@@ -11,7 +11,7 @@ assert {(tuple(k.ToMM(d.GetStart())), tuple(k.ToMM(d.GetEnd()))) for d in edges}
     zip(corners, corners[1:] + corners[:1])
 )
 parts = {f.GetReference(): f for f in board.GetFootprints()}
-assert len(parts) == len(list(board.GetFootprints())) == 264
+assert len(parts) == len(list(board.GetFootprints())) == 185
 checked = set()
 
 
@@ -31,13 +31,16 @@ for i in range(1, 5):
         raw = f"{u}.{p}"
         patch = f"{u}.P{p}"
         check(f"R{i * 100 + p}", "1k", raw, patch)
-        check(f"R{(i + 4) * 100 + p}", "100k", raw, "GND")
+
         if p in (7, 8, 9, 10, 20):
             check(f"JP{i * 100 + p}", "Open", raw, "VCC" if p == 20 else "GND")
     for j, seq in ((2 * i - 1, range(1, 11)), (2 * i, range(20, 10, -1))):
+        check(f"RN{j}", "100k bussed", "GND", *[f"{u}.{p}" for p in seq])
         check(f"J{j}", "Patch", *[f"{u}.P{p}" for p in seq for _ in range(2)])
-for i in range(1, 7):
-    check(f"C{i}", "10u" if i == 6 else "100n", "GND", "VCC")
+for i in range(1, 6):
+    check(f"C{i}", "100n", "GND", "VCC")
+check("C6", "10u", "VCC", "GND")
+check("RN9", "100k bussed", "GND", *[f"SENSE{i}" for i in range(8)])
 check(
     "U5",
     "74HC541",
@@ -69,7 +72,6 @@ for i in range(8):
     check(f"SW{i + 1}", "OS102011MS2Q", "VCC", f"SW{i}", "GND")
     check(f"J{i + 10}", "Source", f"BIT{i}", f"BIT{i}")
     check(f"R{903 + 10 * i}", "1k", f"BIT{i}", f"SW{i}")
-    check(f"R{901 + 10 * i}", "100k", f"SENSE{i}", "GND")
     check(f"R{902 + 10 * i}", "2k2", f"DRIVE{i}", f"LED{i}")
     check(f"D{i + 1}", "Red", "GND", f"LED{i}")
 for i in (18, 19, 20):
@@ -103,9 +105,19 @@ for i in range(1, 27):
     else:
         assert f.GetFPIDAsString().startswith("Connector_PinHeader_2.54mm:PinHeader_")
     pads = {int(p.GetNumber()): p.GetPosition() for p in f.Pads()}
-    if i <= 8 or 21 <= i <= 24:
+    if i <= 8:
+        assert pads[1].y < pads[2].y and pads[1].x > pads[3].x
+    elif 21 <= i <= 24:
         assert pads[1].x < pads[2].x and pads[1].y == pads[2].y
     else:
         assert pads[1].y < pads[2].y and pads[1].x == pads[2].x
 assert checked == parts.keys()
+for ref, f in parts.items():
+    if not ref.startswith("JP"):
+        assert all(p.GetDrillSize().x > 0 for p in f.Pads()), ref
+    if ref.startswith("RN"):
+        count = 9 if ref == "RN9" else 11
+        assert f.GetFPIDAsString() == f"Resistor_THT:R_Array_SIP{count}"
+        pins = {int(p.GetNumber()): p.GetPosition() for p in f.Pads()}
+        assert pins[1].y < pins[2].y if ref == "RN9" else pins[1].x > pins[2].x, ref
 print(f"Validated {len(checked)} footprints and all numbered pad assignments")

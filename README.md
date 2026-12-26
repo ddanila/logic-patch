@@ -2,7 +2,7 @@
 
 A 100 × 100 mm, two-layer patch board for experimenting with 74HC logic. Configure each of four sockets independently. The same bare board can hold gates, adders, registers or a mix of all three.
 
-**Revision B is an unbuilt prototype.** It runs standalone. Electrical compatibility with the [Logic Trainer](https://lectronz.com/products/logic-trainer-digital-electronics-learning-kit) is unverified. Keep the two boards disconnected during bring-up.
+**Revision C is an unbuilt prototype.** It runs standalone. Electrical compatibility with the [Logic Trainer](https://lectronz.com/products/logic-trainer-digital-electronics-learning-kit) is unverified. Keep the two boards disconnected during bring-up.
 
 [KiCad project](logic-patch.kicad_pro) · [Layout](logic-patch.kicad_pcb) · [Schematic](logic-patch.kicad_sch) · [BOM](bom.csv) · [Placement reference](logic-patch.csv) · [Back view](back.png)
 
@@ -12,16 +12,34 @@ A 100 × 100 mm, two-layer patch board for experimenting with 74HC logic. Config
 
 Use the render and placement CSV together. The silkscreen prioritizes patch numbers over component references. Coordinates in the CSV are board coordinates in mm, measured from the top left as viewed from the front. They are footprint origins, which can differ from part centroids.
 
-1. Fit SMD parts before sockets. The four banks use 1 kΩ series resistors on the front and 100 kΩ pull-downs on the back. The monitor has 2.2 kΩ LED resistors and 100 kΩ input pull-downs. Use high-efficiency red LEDs, cathode on pad 1 toward the right. Fit 100 nF ceramic bypass capacitors and a 10 µF ceramic reservoir rated for the supply.
-2. Fit five narrow 7.62 mm DIP-20 sockets with notches toward the title. U5 is the top center socket. Its [SN74HC541N](https://www.ti.com/lit/ds/symlink/sn74hc541.pdf) is a separate purchase in addition to the socket. Choose the U1–U4 ICs per experiment. For a cheaper first build, leave unused socket blocks entirely empty.
+### Resistors for hand assembly
+
+All fitted parts are through-hole. Only the configuration bridges on the rear need solder across surface pads. The board uses 98 individual resistors and nine networks. The networks replace 88 individual pull-downs, saving 79 placements and 79 solder joints.
+
+| Quantity | Value and package | Location |
+|---:|---|---|
+| 8 | 10 × 100 kΩ bussed SIP-11, e.g. Bourns 4611X-101-104LF | RN1–RN8, two per universal socket |
+| 1 | 8 × 100 kΩ bussed SIP-9, e.g. Bourns 4609X-101-104LF | RN9 beside the monitor input |
+| 89 | 1 kΩ axial | 80 patch lines, 8 switches and clock input R1 |
+| 8 | 2.2 kΩ axial | LED current limiting |
+| 1 | 100 kΩ axial | Clock pull-down R2, right of R1 |
+
+Use 2.54 mm pitch **bussed** networks with pin 1 common. Align the marked end with G and the square pad. On the eight horizontal strips this is the right end. On RN9 it is the top. Check loose packs with a meter before soldering. Expect about 100 kΩ from common to each tap and 200 kΩ between taps. An isolated network has a different pinout. The series resistors stay independent so separate signals cannot couple through a common terminal.
+
+Choose miniature DIN 0204 axial parts with bodies up to 3.6 × 1.6 mm and leads suitable for 0.7 mm holes. Stand them upright at 2.54 mm lead pitch. The socket banks have only 2.54 mm between adjacent resistor centers. Check actual dimensions before ordering. Larger quarter-watt bodies can interfere. A simple sequence is to form a row of ten, tack one lead per part, straighten the row, then finish the joints. Power and ground planes use thermal reliefs.
+
+### Assembly order
+
+1. Fit the resistors, networks and capacitors. C1–C5 are 100 nF ceramics on 2.5 mm pitch with a 3.8 × 2.6 mm body envelope. C6 is a polarized 10 µF radial capacitor, 5 mm diameter, 2 mm pitch, positive on the left. Choose voltage ratings above the maximum supply. Use high-efficiency rectangular red LEDs with 3.9 × 1.8 mm bodies and 2.54 mm lead pitch. Cathode is pad 1 toward the right.
+2. Fit five narrow 7.62 mm DIP-20 sockets. **U1–U4 face right and U5 faces up.** U5 is the top center socket. Its [SN74HC541N](https://www.ti.com/lit/ds/symlink/sn74hc541.pdf) is a separate purchase in addition to the socket. Choose the U1–U4 ICs per experiment. For a cheaper first build, leave unused socket blocks entirely empty.
 3. Fit vertical male 2.54 mm patch headers for female-to-female leads and C&K OS102011MS2Q slide switches. Check actual lead fit and switch orientation before buying a batch. J21 is the exception, a keyed 2 mm JST PH battery connector. Add one insulated 2.54 mm shunt for J22. The loose shunt, cables, battery holder and plug are accessories outside the PCB BOM.
 4. Configure power with the board disconnected and ICs removed. For each occupied block bridge **V and exactly one size** on the [back](back.png). Leave all other bridges open. Check continuity to the intended IC rail pins and check for a supply short before inserting any ICs.
 
 ### Socket numbering
 
-Use only narrow DIP devices whose datasheet matches this supply arrangement. Align pin 1 at the upper left even with a shorter IC. **The printed numbers are socket positions.** The left column matches the IC. Add the offset below to each right-column IC pin.
+Use only narrow DIP devices whose datasheet matches this supply arrangement. With the switches along the bottom, align each U1–U4 chip against the right end of its socket, with pin 1 at the upper right. Short chips leave vacant positions on the left. **The printed numbers are socket positions.** The upper row matches the IC. Add the offset below to each lower-row IC pin.
 
-| DIP | Back links | Ground position | VCC position | Right-column offset |
+| DIP | Back links | Ground position | VCC position | Lower-row offset |
 |---|---|---:|---:|---:|
 | 14 | V and 14 | 7 | 20 | +6 |
 | 16 | V and 16 | 8 | 20 | +4 |
@@ -32,7 +50,7 @@ Changing size requires reworking the ground bridge. A wrong link can ground an o
 
 ## Power and first test
 
-The top edge reads BAT, B–V–E, EXT, then GND from left to right. **Use one supply.** Remove power before moving the selector or changing connections. The selector switches positive only. Grounds are common.
+The top edge reads BAT, B–V–E and EXT from left to right. The four GND pins sit below the bus. **Use one supply.** Remove power before moving the selector or changing connections. The selector switches positive only. Grounds are common.
 
 | Connection | Pins from left to right | Use |
 |---|---|---|
@@ -92,7 +110,7 @@ make fab         # run checks, then export review Gerbers and drill under build/
 
 Edit [design.py](design.py) before regeneration. Building overwrites generated KiCad files. [pcbkit.py](pcbkit.py) contains the reusable placement, routing, plane and export functions. [schematic.py](schematic.py) generates a grouped pin and net reference with passive symbols. The repeated geometry uses explicit routes, so rebuilding requires no autorouter or saved routing session.
 
-[verify.py](verify.py) independently reads the saved board and checks the outline, layers, component values, connector orientation and numbered pad nets. KiCad checks ERC, refilled copper, unconnected pads and schematic parity. Passive symbols cannot detect contention or confirm individual IC functions. Fabrication output still needs CAM review and the hardware needs bench testing.
+[verify.py](verify.py) independently reads the saved board and checks the outline, layers, through-hole pads, component values, network and connector orientation and numbered pad nets. KiCad checks ERC, refilled copper, unconnected pads and schematic parity. Passive symbols cannot detect contention or confirm individual IC functions. Fabrication output still needs CAM review and the hardware needs bench testing.
 
 ## License
 
