@@ -4,7 +4,7 @@ A 100 × 100 mm, two-layer patch board for experimenting with 74HC logic. Config
 
 **Revision C is an unbuilt prototype.** It runs standalone. Electrical compatibility with the [Logic Trainer](https://lectronz.com/products/logic-trainer-digital-electronics-learning-kit) is unverified. Keep the two boards disconnected during bring-up.
 
-[KiCad project](logic-patch.kicad_pro) · [Layout](logic-patch.kicad_pcb) · [Schematic](logic-patch.kicad_sch) · [BOM](bom.csv) · [Placement reference](logic-patch.csv) · [Back view](back.png)
+[KiCad project](logic-patch.kicad_pro) · [Layout](logic-patch.kicad_pcb) · [Schematic](logic-patch.kicad_sch) · [BOM](bom.csv) · [Placement reference](logic-patch.csv) · [3D preview](angle.png) · [Back view](back.png)
 
 ![KiCad render of Logic Patch with four socket bays, an LED monitor and a row of slide switches](front.png)
 
@@ -104,7 +104,7 @@ Tested on Linux with KiCad 10.0.9, its stock footprint and 3D libraries, GNU Mak
 make check       # inspect the checked-in design
 make build       # regenerate PCB, schematic, symbols, placement and BOM
 make check       # audit the result
-make render      # front and back PNGs
+make render      # angled, front and back PNGs
 make fab         # run checks, then export review Gerbers and drill under build/fab
 ~~~
 

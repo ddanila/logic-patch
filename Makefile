@@ -16,6 +16,7 @@ check:
 	$(CLI) pcb drc --refill-zones --schematic-parity --exit-code-violations -o build/drc.txt $(PCB)
 
 render:
+	$(CLI) pcb render -w 2000 -h 1550 --rotate '-32,0,-12' --zoom .76 --perspective --quality high --background opaque -o angle.png $(PCB)
 	$(CLI) pcb render -w 1500 -h 1500 --zoom .9 -o front.png $(PCB)
 	$(CLI) pcb render -w 1500 -h 1500 --zoom .9 --side bottom -o back.png $(PCB)
 
